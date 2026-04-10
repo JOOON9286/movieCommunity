@@ -2,7 +2,7 @@
 
 ## 1. 프로젝트 개요
 * **수행 주제**: JWT 인증 기반의 영화 및 서브컬처 리뷰 공유 커뮤니티
-* **배포 주소**: https://village-manually-attendance-military.trycloudflare.com
+* **배포 주소**: https://offset-probably-msie-expectations.trycloudflare.com
 * **사용 기술**: HTML/CSS, JavaScript, Node.js, MariaDB, JWT, GCP, Cloudflare
 
 ## 2. 백엔드 구성 및 라우팅 (server.js)
