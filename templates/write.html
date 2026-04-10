@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CINEPHILE - 글쓰기</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="/" class="logo">CINEPHILE</a>
+      <div>
+        <a href="/category?type=영화">영화</a>
+        <a href="/category?type=드라마">드라마</a>
+        <a href="/category?type=애니">애니</a>
+      </div>
+    </nav>
+
+    <div class="container" style="max-width: 600px">
+      <h1 style="color: var(--point)">글쓰기</h1>
+
+      <select id="category">
+        <option value="영화">영화</option>
+        <option value="드라마">드라마</option>
+        <option value="애니">애니</option>
+      </select>
+
+      <input type="text" id="title" placeholder="제목을 입력하세요" />
+      <textarea
+        id="content"
+        rows="10"
+        placeholder="내용을 입력하세요"
+      ></textarea>
+
+      <div style="margin: 10px 0; display: flex; align-items: center">
+        <input
+          type="checkbox"
+          id="is_spoiler"
+          style="width: auto; margin-right: 10px"
+        />
+        <label
+          for="is_spoiler"
+          style="font-size: 0.9rem; color: var(--sub-text)"
+          >스포일러가 포함되어 있습니다.</label
+        >
+      </div>
+
+      <button onclick="submitPost()">등록하기</button>
+    </div>
+
+    <script>
+      async function submitPost() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("로그인이 필요한 서비스입니다.");
+          location.href = "/login";
+          return;
+        }
+
+        const title = document.getElementById("title").value;
+        const content = document.getElementById("content").value;
+        const category = document.getElementById("category").value;
+        const is_spoiler = document.getElementById("is_spoiler").checked;
+
+        if (!title || !content) {
+          alert("제목과 내용을 모두 입력해주세요.");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/posts", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ title, content, category, is_spoiler }),
+          });
+
+          const data = await res.json();
+          if (data.success) {
+            alert("게시글이 성공적으로 등록되었습니다.");
+            location.href = "/";
+          } else {
+            alert("등록 실패: " + data.error);
+          }
+        } catch (err) {
+          alert("서버 통신 중 에러가 발생했습니다.");
+        }
+      }
+    </script>
+  </body>
+</html>

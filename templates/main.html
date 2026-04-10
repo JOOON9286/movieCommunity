@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cinephile</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header><a href="/" class="logo">CINEPHILE</a></header>
+      <nav class="main-nav">
+        <a href="/category?type=영화">🎬 영화</a>
+        <a href="/category?type=드라마">📺 드라마</a>
+        <a href="/category?type=애니">🎌 애니</a>
+      </nav>
+
+      <div class="hero-section">
+        <h1>당신의 인생작을 공유하세요</h1>
+        <p>※블러처리가 된 글은 스포일러가 포함되어 있는 글 입니다.※</p>
+        <img src="/images/movie.png" style="width: 500px" />
+      </div>
+
+      <div class="left-section">
+        <h2>최신 커뮤니티 글</h2>
+        <div id="latest-posts"></div>
+      </div>
+    </div>
+
+    <div id="user-info"></div>
+
+    <script>
+      const token = localStorage.getItem("token");
+
+      function parseJwt(token) {
+        try {
+          const base64Url = token.split(".")[1];
+          const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+          return JSON.parse(
+            decodeURIComponent(
+              atob(base64)
+                .split("")
+                .map(
+                  (c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2),
+                )
+                .join(""),
+            ),
+          );
+        } catch (e) {
+          return null;
+        }
+      }
+
+      const user = token ? parseJwt(token) : null;
+
+      // 사이드바 렌더링 (마이페이지 버튼 포함)
+      document.getElementById("user-info").innerHTML = user
+        ? `<div><strong>${user.user_id}</strong>님 환영합니다!</div>
+           <button onclick="location.href='/write'">글쓰기</button> 
+           <button onclick="location.href='/mypage'" style="background:#333; margin-top:5px;">마이페이지</button> 
+           <button onclick="logout()" style="background:#444; margin-top:5px;">로그아웃</button>`
+        : `<p style="color:#aaa;">로그인이 필요합니다.</p>
+           <button onclick="location.href='/login'">로그인</button>`;
+
+      async function loadLatest() {
+        const res = await fetch("/api/posts");
+        const posts = await res.json();
+        const list = document.getElementById("latest-posts");
+        list.innerHTML = "";
+
+        posts.slice(0, 5).forEach((p) => {
+          const card = document.createElement("div");
+          card.className = "post-card";
+          card.innerHTML = `
+            <div class="card-header">
+                <h3>[${p.category}] ${p.title}</h3>
+                <span class="like-badge">❤️ ${p.likes || 0}</span>
+            </div>
+            <p style="color:#aaa; font-size:0.9rem;">${p.user_id} | ${new Date(p.created_at).toLocaleDateString()}</p>
+          `;
+          card.onclick = () => (location.href = `/category?type=${p.category}`);
+          list.appendChild(card);
+        });
+      }
+
+      function logout() {
+        if (confirm("로그아웃 하시겠습니까?")) {
+          localStorage.removeItem("token");
+          location.reload();
+        }
+      }
+      loadLatest();
+    </script>
+  </body>
+</html>

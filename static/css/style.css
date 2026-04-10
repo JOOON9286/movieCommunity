@@ -1,0 +1,117 @@
+:root {
+  --bg: #141414;
+  --card: #1f1f1f;
+  --point: #e50914;
+  --text: #ffffff;
+  --sub-text: #a3a3a3;
+  --border: #333333;
+}
+header {
+  margin-top: 20px;
+}
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* 네비게이션 */
+.nav {
+  background-color: rgba(0, 0, 0, 0.9);
+  padding: 15px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  color: var(--point);
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+/* 버튼 */
+button {
+  background-color: var(--point);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 100%;
+}
+
+button:hover {
+  background-color: #b20710;
+}
+
+/* 카드 리스트 */
+.post-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.post-card h3 {
+  margin-top: 0;
+  color: var(--text);
+}
+
+.post-card p {
+  color: var(--sub-text);
+}
+
+/* 입력창 */
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  background-color: #333;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* 스포일러 처리 */
+.spoiler-content {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.3s;
+}
+
+.spoiler-content.revealed {
+  filter: blur(0);
+}
+
+/* 인증 박스 (로그인/회원가입) */
+.auth-box {
+  max-width: 400px;
+  margin: 100px auto;
+  background-color: rgba(0, 0, 0, 0.75);
+  padding: 40px;
+  border-radius: 8px;
+}

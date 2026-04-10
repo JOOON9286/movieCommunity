@@ -1,0 +1,83 @@
+/* [1] 그리드 설정 */
+body {
+  display: grid;
+  grid-template-columns: 1fr 1000px 1fr;
+  margin: 0;
+  background-color: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* [2] 링크 스타일 제거 */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* [3] 중앙 컨테이너 */
+.container {
+  grid-column: 2;
+  width: 100%;
+  padding: 0 40px;
+  box-sizing: border-box;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* [4] 유저 정보 사이드바 (오른쪽 고정) */
+#user-info {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 30px;
+  margin-top: 40px;
+  width: 220px;
+  height: fit-content;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  position: sticky;
+  top: 40px;
+  z-index: 100;
+}
+
+/* 사이드바 안의 버튼은 꽉 차게 설정 (ID 선택자라 힘이 셈) */
+#user-info button {
+  width: 100%;
+  height: 40px;
+  margin-top: 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  background-color: var(--point); /* 강조색 */
+  color: white;
+  border: none;
+  display: block;
+}
+
+/* [5] 게시글 카드 기본 (메인/카테고리 공통) */
+.post-card {
+  background-color: var(--card);
+  border: 2px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.post-card:hover {
+  border-color: var(--point);
+  transform: translateY(-3px);
+}
+
+/* 공통 네비 & 히어로 */
+.main-nav {
+  margin: 20px 0;
+  display: flex;
+  gap: 25px;
+}
+.hero-section {
+  text-align: center;
+  padding: 60px 0;
+}

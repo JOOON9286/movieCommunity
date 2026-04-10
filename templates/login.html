@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>로그인</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/login.css" />
+  </head>
+
+  <body>
+    <div class="auth-box">
+      <h1 style="color: var(--point); text-align: center">LOGIN</h1>
+      <input type="text" id="user_id" placeholder="아이디" />
+      <input type="password" id="password" placeholder="비밀번호" />
+      <button onclick="login()">로그인</button>
+      <p style="text-align: center; margin-top: 20px">
+        아이디가 없나요? <a href="/signup" style="color: white">회원가입</a>
+      </p>
+    </div>
+    <script>
+      async function login() {
+        const user_id = document.getElementById("user_id").value;
+        const password = document.getElementById("password").value;
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id, password }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem("token", data.token);
+          location.href = "/";
+        } else {
+          alert("아이디 또는 비번이 틀렸습니다.");
+        }
+      }
+    </script>
+  </body>
+</html>

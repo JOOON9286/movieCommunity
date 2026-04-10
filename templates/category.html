@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cinephile - Category</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/category.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header><a href="/" class="logo">CINEPHILE</a></header>
+      <nav class="main-nav">
+        <a href="/category?type=영화">🎬 영화</a>
+        <a href="/category?type=드라마">📺 드라마</a>
+        <a href="/category?type=애니">🎌 애니</a>
+      </nav>
+
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+        "
+      >
+        <h1 id="page-title" style="color: var(--point)"></h1>
+        <button
+          onclick="location.href = '/write'"
+          style="width: auto; padding: 10px 20px"
+        >
+          글쓰기
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="btn-filter active" onclick="sortPosts('latest', this)">
+          최신순
+        </button>
+        <button class="btn-filter" onclick="sortPosts('oldest', this)">
+          오래된순
+        </button>
+        <button class="btn-filter" onclick="sortPosts('likes', this)">
+          좋아요순
+        </button>
+      </div>
+
+      <div id="post-list"></div>
+    </div>
+
+    <div id="user-info"></div>
+
+    <script>
+      const type = new URLSearchParams(window.location.search).get("type");
+      document.getElementById("page-title").innerText = type + " 게시판";
+
+      const token = localStorage.getItem("token");
+      let currentPosts = []; // 데이터를 담아둘 전역 변수
+
+      function parseJwt(token) {
+        try {
+          const base64Url = token.split(".")[1];
+          const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+          return JSON.parse(
+            decodeURIComponent(
+              atob(base64)
+                .split("")
+                .map(
+                  (c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2),
+                )
+                .join(""),
+            ),
+          );
+        } catch (e) {
+          return null;
+        }
+      }
+
+      const user = token ? parseJwt(token) : null;
+
+      // 유저 사이드바 (마이페이지 버튼 추가)
+      document.getElementById("user-info").innerHTML = user
+        ? `<div><strong>${user.user_id}</strong>님 환영합니다!</div>
+           <button onclick="location.href='/write'">글쓰기</button> 
+           <button class="btn-mypage" onclick="location.href='/mypage'">마이페이지</button> 
+           <button onclick="logout()" style="background:#444; margin-top:5px;">로그아웃</button>`
+        : `<p style="color:#aaa;">로그인이 필요합니다.</p>
+           <button onclick="location.href='/login'">로그인</button>`;
+
+      // 게시글 가져오기
+      async function loadPosts() {
+        const res = await fetch(
+          `/api/posts?category=${encodeURIComponent(type)}`,
+        );
+        currentPosts = await res.json();
+        renderPosts(currentPosts);
+      }
+
+      // 게시글 렌더링 함수
+      function renderPosts(posts) {
+        const list = document.getElementById("post-list");
+        list.innerHTML = posts.length
+          ? ""
+          : "<p>아직 올라온 글이 없습니다.</p>";
+
+        posts.forEach((p) => {
+          const card = document.createElement("div");
+          card.className = "post-card";
+          card.innerHTML = `
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>${p.title}</h3>
+                <button class="btn-like" onclick="toggleLike(${p.id})">
+                    ❤️ <span id="like-count-${p.id}">${p.likes || 0}</span>
+                </button>
+            </div>
+            <p class="${p.is_spoiler ? "spoiler-content" : ""}" onclick="this.classList.toggle('revealed')">${p.content}</p>
+            <div style="font-size:0.8rem; color:#888; margin-bottom:15px;">작성자: ${p.user_id} | ${new Date(p.created_at).toLocaleString()}</div>
+            
+            <div class="comment-section">
+                <div id="comments-${p.id}" style="font-size:0.85rem; margin-bottom:10px; color:#ddd;"></div>
+                <div class="comment-input-group">
+                    <input type="text" id="input-${p.id}" placeholder="댓글 입력..." style="flex:1; background:#222; border:1px solid #444; color:white; padding:8px; border-radius:4px;">
+                    <button onclick="addComment(${p.id})" style="width:auto; padding:5px 15px; font-size:0.8rem;">등록</button>
+                </div>
+            </div>
+          `;
+          list.appendChild(card);
+          loadComments(p.id);
+        });
+      }
+
+      // 정렬 로직
+      function sortPosts(criteria, btn) {
+        // 버튼 활성화 표시
+        document
+          .querySelectorAll(".btn-filter")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (criteria === "latest") {
+          currentPosts.sort(
+            (a, b) => new Date(b.created_at) - new Date(a.created_at),
+          );
+        } else if (criteria === "oldest") {
+          currentPosts.sort(
+            (a, b) => new Date(a.created_at) - new Date(b.created_at),
+          );
+        } else if (criteria === "likes") {
+          currentPosts.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        }
+        renderPosts(currentPosts);
+      }
+
+      async function toggleLike(postId) {
+        const res = await fetch(`/api/posts/${postId}/like`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const countSpan = document.getElementById(`like-count-${postId}`);
+          let currentCount = parseInt(countSpan.innerText);
+          countSpan.innerText =
+            data.action === "liked" ? currentCount + 1 : currentCount - 1;
+
+          // 전역 데이터도 동기화 (정렬 시 유지되도록)
+          const post = currentPosts.find((p) => p.id === postId);
+          if (post)
+            post.likes =
+              data.action === "liked" ? currentCount + 1 : currentCount - 1;
+        } else {
+          alert("로그인이 필요합니다!");
+        }
+      }
+
+      async function loadComments(postId) {
+        const res = await fetch(`/api/posts/${postId}/comments`);
+        const comments = await res.json();
+        const area = document.getElementById(`comments-${postId}`);
+        area.innerHTML = comments
+          .map(
+            (c) =>
+              `<div style="margin-bottom:5px;"><strong>${c.user_id}</strong>: ${c.content}</div>`,
+          )
+          .join("");
+      }
+
+      async function addComment(postId) {
+        const content = document.getElementById(`input-${postId}`).value;
+        if (!content) return;
+        const res = await fetch("/api/comments", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ post_id: postId, content }),
+        });
+        if (res.ok) {
+          document.getElementById(`input-${postId}`).value = "";
+          loadComments(postId);
+        } else {
+          alert("로그인이 필요합니다!");
+        }
+      }
+
+      function logout() {
+        if (confirm("로그아웃 하시겠습니까?")) {
+          localStorage.removeItem("token");
+          location.reload();
+        }
+      }
+
+      loadPosts();
+    </script>
+  </body>
+</html>

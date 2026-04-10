@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cinephile - My Page</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/category.css" />
+    <link rel="stylesheet" href="/css/mypage.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header><a href="/" class="logo">CINEPHILE</a></header>
+
+      <div class="hero-section">
+        <h1 style="color: var(--point)">마이페이지</h1>
+        <p>회원 정보를 안전하게 관리하세요.</p>
+      </div>
+
+      <div class="profile-section">
+        <h2>내 정보 수정</h2>
+        <form id="update-form">
+          <div class="form-group">
+            <label>아이디 (변경 불가)</label>
+            <input type="text" id="user-id" readonly />
+          </div>
+          <div class="form-group">
+            <label>새 비밀번호</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="변경할 비밀번호를 입력하세요"
+            />
+          </div>
+          <div class="form-group">
+            <label>이메일</label>
+            <input type="email" id="email" placeholder="example@mail.com" />
+          </div>
+          <button type="submit" class="btn-save">정보 업데이트</button>
+        </form>
+      </div>
+
+      <div class="my-activity-header">
+        <h2>내가 쓴 게시글</h2>
+        <span class="post-count-badge" id="post-count">0건</span>
+      </div>
+      <div id="post-list"></div>
+    </div>
+
+    <div id="user-info"></div>
+
+    <script>
+      const token = localStorage.getItem("token");
+
+      // [1] 페이지 초기 로드 (인증 체크 및 데이터 호출)
+      async function initMyPage() {
+        if (!token) {
+          alert("로그인이 필요한 페이지입니다.");
+          location.href = "/login";
+          return;
+        }
+        await loadMyInfo();
+        await loadMyPosts();
+      }
+
+      // [2] 내 정보 불러오기
+      async function loadMyInfo() {
+        const res = await fetch("/api/user/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("user-id").value = data.user_id;
+          document.getElementById("email").value = data.email || "";
+
+          // 사이드바 환영 문구
+          document.getElementById("user-info").innerHTML = `
+            <div><strong>${data.user_id}</strong>님</div>
+            <button onclick="location.href='/write'">글쓰기</button>
+            <button onclick="logout()" style="background:#444; margin-top:5px;">로그아웃</button>
+          `;
+        }
+      }
+
+      // [3] 정보 업데이트 (비밀번호/이메일)
+      document.getElementById("update-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value;
+
+        if (confirm("정보를 수정하시겠습니까?")) {
+          const res = await fetch("/api/user/update", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ password, email }),
+          });
+
+          if (res.ok) {
+            alert("정보가 수정되었습니다. 보안을 위해 다시 로그인해 주세요.");
+            logout(); // 정보 수정 후 세션 갱신을 위해 로그아웃 처리
+          } else {
+            alert("정보 수정에 실패했습니다.");
+          }
+        }
+      };
+
+      // [4] 내가 쓴 글 목록 불러오기 및 렌더링
+      async function loadMyPosts() {
+        const res = await fetch("/api/posts/my", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const posts = await res.json();
+
+        const countBadge = document.getElementById("post-count");
+        const list = document.getElementById("post-list");
+
+        countBadge.innerText = `${posts.length}건`;
+
+        if (posts.length === 0) {
+          list.innerHTML =
+            "<p style='color:#666; padding:20px; text-align:center;'>작성한 게시글이 없습니다.</p>";
+          return;
+        }
+
+        list.innerHTML = posts
+          .map(
+            (p) => `
+          <div class="post-card" onclick="location.href='/category?type=${p.category}'">
+            <div class="card-header">
+              <h3>[${p.category}] ${p.title}</h3>
+              <span class="like-badge">❤️ ${p.likes || 0}</span>
+            </div>
+            <p style="color:#888; font-size:0.85rem; margin-top:10px;">작성일: ${new Date(p.created_at).toLocaleDateString()}</p>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      function logout() {
+        localStorage.removeItem("token");
+        location.href = "/login";
+      }
+
+      initMyPage();
+    </script>
+  </body>
+</html>

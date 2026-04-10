@@ -1,0 +1,102 @@
+/* [마이페이지 전용 스타일] */
+
+/* 프로필 수정 박스 */
+.profile-section {
+  background-color: var(--card);
+  padding: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  max-width: 700px;
+  margin: 30px auto;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.profile-section h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+  font-size: 1.5rem;
+  color: var(--text);
+  text-align: center;
+}
+
+/* 입력 그룹 */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  color: #aaa;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px;
+  background-color: #111;
+  border: 1px solid #333;
+  color: white;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+  box-sizing: border-box; /* 패딩 때문에 박스 안터지게 함 */
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--point);
+}
+
+.form-group input[readonly] {
+  background-color: #1a1a1a;
+  color: #666;
+  cursor: not-allowed;
+}
+
+/* 수정 버튼 */
+.btn-save {
+  width: 100%;
+  padding: 15px;
+  background-color: var(--point);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+  margin-top: 10px;
+}
+
+.btn-save:hover {
+  background-color: #e50914; /* 살짝 더 진한 레드 */
+  transform: translateY(-2px);
+}
+
+/* 내가 쓴 글 섹션 */
+.my-activity-header {
+  margin-top: 60px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.my-activity-header h2 {
+  font-size: 1.4rem;
+  color: var(--text);
+}
+
+.post-count-badge {
+  background: #333;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--point);
+}

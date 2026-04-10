@@ -1,0 +1,135 @@
+/* [카테고리 페이지 전용 스타일] */
+
+/* 페이지 타이틀 구역 */
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--point);
+}
+
+/* 게시글 카드 내부 상단 레이아웃 */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  flex: 1; /* 제목이 남는 공간 다 차지함 */
+}
+
+/* 좋아요 버튼: 콤팩트하게 수정 */
+.btn-like {
+  width: auto; /* 내용물 크기만큼만! */
+  display: inline-flex; /* 하트와 숫자를 가로로 배치 */
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #444;
+  color: #eee;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 10px; /* 제목과의 간격 */
+}
+
+.btn-like:hover {
+  background: rgba(255, 71, 87, 0.1);
+  border-color: #ff4757;
+}
+
+.btn-like span {
+  color: #ff4757;
+  font-weight: bold;
+}
+
+/* 댓글 영역 스타일 */
+.comment-section {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.comment-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.comment-item {
+  padding: 6px 0;
+  border-bottom: 1px solid #222;
+  font-size: 0.85rem;
+}
+
+/* 댓글 입력창 그룹 */
+.comment-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.comment-input-group input {
+  flex: 1;
+  background: #111;
+  border: 1px solid #333;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.comment-input-group button {
+  width: auto; /* 절대 길어지지 않음 */
+  padding: 0 15px;
+  height: 35px;
+  font-size: 0.8rem;
+  background-color: #444;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  flex-shrink: 0; /* 찌그러짐 방지 */
+}
+/* [필터 바 스타일] */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 10px 0;
+  border-top: 1px solid #333;
+}
+
+.btn-filter {
+  background: #222;
+  color: #888;
+  border: 1px solid #444;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-filter:hover {
+  color: white;
+  border-color: var(--point);
+}
+
+.btn-filter.active {
+  background: var(--point);
+  color: white;
+  border-color: var(--point);
+}
+
+/* 마이페이지 버튼 전용 (사이드바) */
+.btn-mypage {
+  background-color: #333 !important;
+  margin-top: 15px !important;
+}
